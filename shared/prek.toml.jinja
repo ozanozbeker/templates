@@ -116,6 +116,15 @@ hooks = [
     require_serial = true,
   },
   {
+    id = "numpydoc-lint",
+    name = "numpydoc lint",
+    # `numpydoc lint` reads the source, so the package need not import.
+    entry = "uv run numpydoc lint",
+    language = "system",
+    files = "^src/",
+    types = ["python"],
+  },
+  {
     id = "uv-lock",
     name = "uv lock --check",
     entry = "uv lock --check",

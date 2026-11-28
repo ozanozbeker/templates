@@ -57,6 +57,12 @@ framework:
   default: ""
   when: "{{ language == 'python' }}"
 
+devcontainer:
+  type: bool
+  help: Does it have a devcontainer, so the repo opens in a container with uv and its tools?
+  default: true
+  when: "{{ language == 'python' }}"
+
 apply:
   type: bool
   help: Run the tasks that append to .gitignore and edit pyproject.toml? They need `--trust`
@@ -128,6 +134,7 @@ _tasks:
       - "{{ docs }}"
       - --dev
       - coverage
+      - numpydoc
       - prek
       - pytest
       - ruff
@@ -148,7 +155,7 @@ _message_after_copy: |
   {% endif %}
   {% if language == 'python' %}
   Add the tools:
-    uv add --raw --group dev coverage prek pytest ruff ty{% if framework == 'dagster' %} dagster-dg-cli dagster-webserver{% elif framework == 'fastapi' %} httpx{% endif +%}
+    uv add --raw --group dev coverage numpydoc prek pytest ruff ty{% if framework == 'dagster' %} dagster-dg-cli dagster-webserver{% elif framework == 'fastapi' %} httpx{% endif +%}
   {% if docs %}
     uv add --group docs 'great-docs>=0.17'
   {% endif %}

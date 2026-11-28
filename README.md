@@ -52,6 +52,7 @@ uv sync && uv run prek install && uv run prek run --all-files
 | `pypi`         | release-please, trusted publishing to PyPI, and the release-please config                          |
 | `docs`         | The `docs` dependency group, the `docs` job, and the `site` and `pages` jobs after each release    |
 | `framework`    | ruff and pytest settings for Dagster or FastAPI, and their tools in `dev`                          |
+| `devcontainer` | `.devcontainer/devcontainer.json`: a Debian image, uv, the repo's VS Code extensions, and `uv sync` with the hooks installed |
 | `apply`        | Whether the tasks run: `.gitignore` lines, `uv add` for the tools, classifiers and URLs             |
 
 `python_released`, `python_next` and `python_versions` are computed in `copier.yml`, never asked.

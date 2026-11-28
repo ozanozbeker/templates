@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["tomlkit>=0.13"]
 # ///
-"""Add the tools with `uv add` and set the Python classifiers and the project URLs in pyproject.toml.
+"""Add the tools with `uv add` and set the classifiers, the URLs and the numpydoc table in pyproject.toml.
 
 `copier update` also renders the template into empty temporary directories to compute its diff, and
 runs the tasks there too, so the script returns at once when there is no pyproject.toml.
@@ -65,8 +65,31 @@ def main() -> None:
         if key not in table:
             table[key] = urls[key]
 
+    tool = doc.get("tool")
+    if not isinstance(tool, Table):
+        tool = tomlkit.table(True)
+        doc["tool"] = tool
+    if "numpydoc_validation" not in tool:
+        tool["numpydoc_validation"] = numpydoc_validation()
+
     # tombi adds the blank line before each table header when the hooks run.
     path.write_text(tomlkit.dumps(doc))
+
+
+def numpydoc_validation() -> Table:
+    """Build the `[tool.numpydoc_validation]` table, which `numpydoc lint` reads."""
+    table = tomlkit.table()
+    table.add(tomlkit.comment("Every public object documents every parameter, its return value and one example."))
+    table.add(tomlkit.comment("An extended summary (ES01) and a See Also (SA01) are optional, the annotation carries the type (PR04),"))
+    table.add(tomlkit.comment("and ruff puts two blank lines after a `def` inside an example, which GL03 reports as a double line break."))
+    checks = tomlkit.array()
+    checks.extend(["all", "ES01", "SA01", "PR04", "GL03"])
+    table["checks"] = checks
+    table.add(tomlkit.comment("A private object's docstring is its summary line, and the class docstring documents the constructor."))
+    exclude = tomlkit.array()
+    exclude.extend([tomlkit.string(r"\.__init__$", literal=True), tomlkit.string(r"\._\w+$", literal=True)])
+    table["exclude"] = exclude
+    return table
 
 
 if __name__ == "__main__":
